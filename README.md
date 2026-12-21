@@ -27,7 +27,7 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 
 ## Network Architecture
 
-![Logical Network Design](./assets/network-topology.png)
+![Logical Network Design](assets/network-topology.png)
 
 > *Replace `./assets/network-topology.png` with the actual path to your diagram image.*
 
