@@ -29,7 +29,7 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 
 ![Logical Network Design](assets/network-topology.png)
 
-> *Replace `./assets/network-topology.png` with the actual path to your diagram image.*
+
 
 - **Central Router (Cisco IOSv):** Single dual-stack default gateway connecting the segment (no dynamic routing protocols like OSPF/BGP are required due to the single-router topology).
 - **Layer 2 Switch:** Connects a legacy **IPv4-only host**, a modern **dual-stack host**, and the **Kali Linux attacker container**.
