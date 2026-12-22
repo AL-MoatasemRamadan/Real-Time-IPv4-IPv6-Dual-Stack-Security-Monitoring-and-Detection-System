@@ -67,15 +67,22 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 ## Suggested Repository Structure
 
 ```text
-├── app.py                  # Flask + Flask-SocketIO backend
-├── send_attack.py          # Isolated attack simulation script (scoped sudo)
+├── app.py
+├── send_attack.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── templates/
+│   └── index.html
+├── static/
+│   ├── css/style.css
+│   └── js/dashboard.js
 ├── assets/
 │   ├── network-topology.png
 │   └── dashboard-preview.png
-├── configs/                # Cisco IOSv router & L2 switch SPAN configs
-├── templates/              # Dashboard frontend
-├── requirements.txt
-└── README.md
+└── configs/
+    ├── core-router.txt
+    └── switch-span.txt
 
 
 
@@ -147,15 +154,20 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 ## Suggested Repository Structure
 
 ```text
-├── app.py                  # Flask + Flask-SocketIO backend
-├── send_attack.py          # Isolated attack simulation script (scoped sudo)
+├── app.py
+├── send_attack.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── templates/
+│   └── index.html
+├── static/
+│   ├── css/style.css
+│   └── js/dashboard.js
 ├── assets/
 │   ├── network-topology.png
 │   └── dashboard-preview.png
-├── configs/                # Cisco IOSv router & L2 switch SPAN configs
-├── templates/              # Dashboard frontend
-├── requirements.txt
-└── README.md
-
-
+└── configs/
+    ├── core-router.txt
+    └── switch-span.txt
 
