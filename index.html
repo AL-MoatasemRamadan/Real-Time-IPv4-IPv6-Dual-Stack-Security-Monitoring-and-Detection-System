@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dual-Stack Security Monitor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-main">
+                <h1>🔒 Dual-Stack Security Monitor</h1>
+                <div class="status-bar">
+                    <span>Status: <span id="connectionStatus" class="offline">Offline</span></span>
+                    <span>Interface:
+                        <select id="interfaceSelect" class="interface-select">
+                            <option value="eth0">eth0</option>
+                        </select>
+                    </span>
+                    <button id="monitorBtn" class="btn-start">Start Monitoring</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>📦 Total Packets</h3>
+                <div class="stat-value" id="totalPackets">0</div>
+                <div class="stat-trend">+0/sec</div>
+            </div>
+
+            <div class="stat-card ipv4">
+                <h3>IPv4 Traffic</h3>
+                <div class="stat-value" id="ipv4Count">0</div>
+                <div class="stat-sub">Packets</div>
+            </div>
+
+            <div class="stat-card ipv6">
+                <h3>IPv6 Traffic</h3>
+                <div class="stat-value" id="ipv6Count">0</div>
+                <div class="stat-sub">Packets</div>
+            </div>
+
+            <div class="stat-card alert-card">
+                <h3>🚨 Attack Alerts</h3>
+                <div class="stat-value" id="attackCount">0</div>
+                <div class="stat-sub">Detected</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h2>📈 Live Traffic Overview</h2>
+                    <canvas id="trafficChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h2>🔍 Protocol Distribution</h2>
+                    <canvas id="protocolChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="alerts-section">
+                <div class="section-header">
+                    <h2>⚠️ Security Alerts</h2>
+                    <div class="section-actions">
+                        <button id="fullLogBtn" class="btn-small">📋 Full Alert Log</button>
+                        <button id="refreshBtn" class="btn-small">Refresh</button>
+                        <button id="resetBtn" class="btn-small btn-danger-small">🗑️ Reset Counters</button>
+                    </div>
+                </div>
+                <div class="alerts-container" id="alertsList">
+                    <!-- Alerts will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <h2>🎮 Test Controls</h2>
+                <div class="controls-grid">
+                    <button id="testNdpBtn" class="test-btn ndp-test">
+                        🎯 Simulate NDP Attack
+                    </button>
+                    <button id="testRouterBtn" class="test-btn router-test">
+                        🖥️ Simulate Rogue Router
+                    </button>
+                    <button onclick="fetchAllData()" class="test-btn refresh-test">
+                        🔄 Refresh All Data
+                    </button>
+                </div>
+
+                <div class="info-box">
+                    <h3>📊 System Information</h3>
+                    <div class="info-grid">
+                        <div>Monitoring: <span id="monitoringStatus">Stopped</span></div>
+                        <div>Uptime: <span id="uptime">00:00:00</span></div>
+                        <div>Last Update: <span id="lastUpdate">--:--:--</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Dual-Stack Security Monitor v1.0 | Designed for IPv4/IPv6 Network Security</p>
+            <p>Active Monitoring: <span id="activeMonitoring">No</span></p>
+        </footer>
+    </div>
+
+    <!-- Full Alert Log Modal -->
+    <div id="alertHistoryModal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>📋 Full Alert Log</h2>
+                <button id="closeLogBtn" class="btn-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="alert-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Target</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertHistoryTableBody">
+                        <!-- rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
