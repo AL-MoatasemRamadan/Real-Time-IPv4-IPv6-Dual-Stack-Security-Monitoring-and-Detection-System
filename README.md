@@ -67,23 +67,24 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 ## Suggested Repository Structure
 
 ```text
-├── app.py
-├── send_attack.py
-├── requirements.txt
-├── README.md
-├── .gitignore
+├── app.py                  # Flask + Flask-SocketIO backend
+├── send_attack.py          # Isolated attack simulation script (scoped sudo)
+├── requirements.txt         # Python dependencies (flask, flask-socketio, netifaces, pyshark, scapy)
+├── README.md                # Project overview, setup & usage instructions
+├── .gitignore                # Excludes security_monitor.db, venv/, __pycache__/
 ├── templates/
-│   └── index.html
+│   └── index.html           # Dashboard HTML page (served via Flask render_template)
 ├── static/
-│   ├── css/style.css
-│   └── js/dashboard.js
+│   ├── css/
+│   │   └── style.css        # Dashboard styling
+│   └── js/
+│       └── dashboard.js     # Frontend logic (Socket.IO client, charts, alert log)
 ├── assets/
-│   ├── network-topology.png
-│   └── dashboard-preview.png
+│   ├── network-topology.png # Logical network design diagram
+│   └── dashboard-preview.png# Screenshot of the live dashboard
 └── configs/
-    ├── core-router.txt
-    └── switch-span.txt
-
+    ├── core-router.txt      # Cisco IOSv router configuration (interfaces, IPv6, ACLs)
+    └── switch-span.txt      # L2 switch SPAN/port-mirroring configuration
 
 
 # Real-Time IPv4/IPv6 Dual-Stack Security Monitoring and Detection System
@@ -154,20 +155,21 @@ As networks slowly transition from IPv4 to IPv6, most environments operate in **
 ## Suggested Repository Structure
 
 ```text
-├── app.py
-├── send_attack.py
-├── requirements.txt
-├── README.md
-├── .gitignore
+├── app.py                  # Flask + Flask-SocketIO backend
+├── send_attack.py          # Isolated attack simulation script (scoped sudo)
+├── requirements.txt         # Python dependencies (flask, flask-socketio, netifaces, pyshark, scapy)
+├── README.md                # Project overview, setup & usage instructions
+├── .gitignore                # Excludes security_monitor.db, venv/, __pycache__/
 ├── templates/
-│   └── index.html
+│   └── index.html           # Dashboard HTML page (served via Flask render_template)
 ├── static/
-│   ├── css/style.css
-│   └── js/dashboard.js
+│   ├── css/
+│   │   └── style.css        # Dashboard styling
+│   └── js/
+│       └── dashboard.js     # Frontend logic (Socket.IO client, charts, alert log)
 ├── assets/
-│   ├── network-topology.png
-│   └── dashboard-preview.png
+│   ├── network-topology.png # Logical network design diagram
+│   └── dashboard-preview.png# Screenshot of the live dashboard
 └── configs/
-    ├── core-router.txt
-    └── switch-span.txt
-
+    ├── core-router.txt      # Cisco IOSv router configuration (interfaces, IPv6, ACLs)
+    └── switch-span.txt      # L2 switch SPAN/port-mirroring configuration
