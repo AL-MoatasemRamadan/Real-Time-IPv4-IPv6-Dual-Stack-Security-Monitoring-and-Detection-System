@@ -1,0 +1,102 @@
+! =====================================================================
+! Switch configuration (Cisco IOSv-L2, GNS3)
+! Captured via: show running-config (Dec 23, 2026)
+!
+! NOTE: the device hostname is still the GNS3 default ("Switch"); the
+! project report (Table 10) refers to this same device as "LAN-SW1".
+! Renamed below to LAN-SW1 for clarity/consistency with the report —
+! if you want the file to match the live device exactly, keep it as
+! "Switch" instead.
+!
+! Role: single Layer-2 switch connecting every lab host (Core-RTR,
+! Server-01, Host-01, Host-02, Kali-01, Monitor-01) on one flat VLAN
+! (no VLAN segmentation is used in this topology), plus port mirroring
+! so Monitor-01 can see all lab traffic.
+! =====================================================================
+
+hostname LAN-SW1
+
+spanning-tree mode pvst
+spanning-tree extend system-id
+vlan internal allocation policy ascending
+ip cef
+no ipv6 cef
+
+! --- All physical ports: basic L2 defaults (no explicit VLAN/trunk
+! configuration beyond VLAN 1, since the topology is a single flat LAN) ---
+interface GigabitEthernet0/0
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet0/1
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet0/2
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet0/3
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet1/0
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet1/1
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet1/2
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet1/3
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet2/0
+ media-type rj45
+ negotiation auto
+interface GigabitEthernet2/1
+ media-type rj45
+ negotiation auto
+
+ip forward-protocol nd
+no ip http server
+no ip http secure-server
+
+! =====================================================================
+! Port mirroring (SPAN) - this is the fix documented in the project's
+! supplementary technical report (Part 1): without it, Monitor-01 only
+! saw broadcast/multicast traffic on its own port, and the dashboard's
+! packet counters stayed at zero because unicast traffic between the
+! other hosts was never forwarded to the monitoring port.
+!
+! Source: Gi0/0 - Gi0/3 (the ports carrying lab host traffic)
+! Destination: Gi2/1 (the port Monitor-01 is connected to)
+! =====================================================================
+monitor session 1 source interface Gi0/0 - 3
+monitor session 1 destination interface Gi2/1
+
+! ---------------------------------------------------------------------
+! Automatic SPAN recovery (EEM applets) - GNS3/IOSv can lose the SPAN
+! session configuration across a device restart. These two applets
+! were added specifically to fix that recurring issue instead of
+! having to re-type the monitor session commands by hand every time:
+!
+! RESTORE-SPAN: fires automatically whenever the switch logs a restart
+! event, and silently re-applies the exact same monitor session config.
+! RE-SPAN: a manual fallback applet to re-add the Gi1/0 source if it
+! ever drops out of the session on its own.
+! ---------------------------------------------------------------------
+event manager applet RESTORE-SPAN
+ event syslog pattern "SYS-5-RESTART"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "monitor session 1 source interface gi0/0- 3 both"
+ action 4.0 cli command "monitor session 1 destination interface gigabitEthernet2/1"
+ action 5.0 cli command "end"
+event manager applet RE-SPAN
+ action 4.0 cli command "monitor session 1 source interface gi1/0 both"
+ action 5.0 cli command "end"
+
+line con 0
+line aux 0
+line vty 0 4
+ login
+
+end

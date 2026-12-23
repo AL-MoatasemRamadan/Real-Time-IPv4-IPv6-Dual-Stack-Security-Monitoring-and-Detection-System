@@ -1,0 +1,82 @@
+! =====================================================================
+! Router configuration (Cisco IOSv, GNS3)
+! Captured via: show running-config (Dec 23, 2026)
+!
+! NOTE: the device hostname is still the GNS3 default ("Router"); the
+! project report (Table 10) refers to this same device as "Core-RTR".
+! Renamed below to Core-RTR for clarity/consistency with the report —
+! if you want the file to match the live device exactly, keep it as
+! "Router" instead.
+!
+! Role: default gateway for the lab LAN, and NAT gateway giving the lab
+! outbound Internet access through the GNS3 cloud/NAT node on Gi0/1.
+! =====================================================================
+
+hostname Core-RTR
+
+ip cef
+no ipv6 cef
+ip forward-protocol nd
+
+! ---------------------------------------------------------------------
+! Gi0/0 - LAN-facing interface (toward LAN-SW1)
+! Dual-stack default gateway for every lab host:
+!   IPv4: 10.0.1.0/24   (NAT "inside")
+!   IPv6: 2001:db8:cafe:100::1/64
+! This is the address the IPv6 attack-detection logic in app.py treats
+! as a legitimate router (ALLOWED_ROUTERS = {fe80::1,
+! 2001:db8:cafe:100::1}); anything else sending a Router Advertisement
+! on this LAN is flagged as a rogue router.
+! ---------------------------------------------------------------------
+interface GigabitEthernet0/0
+ ip address 10.0.1.1 255.255.255.0
+ ip nat inside
+ ip virtual-reassembly in
+ duplex auto
+ speed auto
+ media-type rj45
+ ipv6 address 2001:DB8:CAFE:100::1/64
+
+! ---------------------------------------------------------------------
+! Gi0/1 - WAN-facing interface (toward the GNS3 cloud/NAT node)
+! Gets its IPv4 address via DHCP from the host/cloud side, and is the
+! NAT "outside" interface — gives the lab's internal 10.0.1.0/24 range
+! outbound Internet access (e.g. for apt/pip installs during setup)
+! without exposing the lab network directly.
+! ---------------------------------------------------------------------
+interface GigabitEthernet0/1
+ ip address dhcp
+ ip nat outside
+ ip virtual-reassembly in
+ duplex auto
+ speed auto
+ media-type rj45
+
+! --- Gi0/2 - unused, administratively shut down ---
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+ duplex auto
+ speed auto
+ media-type rj45
+
+! ---------------------------------------------------------------------
+! NAT: only hosts in 10.0.1.0/24 are allowed to be translated and go
+! out via Gi0/1 (PAT/overload - many internal hosts share one outside
+! address).
+! ---------------------------------------------------------------------
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+access-list 1 permit 10.0.1.0 0.0.0.255
+
+! --- Basic hardening ---
+no ip http server
+no ip http secure-server
+
+line con 0
+line aux 0
+line vty 0 4
+ login
+ transport input none
+
+no scheduler allocate
+end
