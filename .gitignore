@@ -1,0 +1,14 @@
+# SQLite database generated at runtime (not source code, shouldn't be committed)
+security_monitor.db
+
+# Python virtual environment
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# OS/editor junk files
+.DS_Store
+.vscode/
